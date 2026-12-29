@@ -25,8 +25,8 @@ HistGradientBoosting, logistic regression and LightGBM are then combined by soft
 | `data/manifests/split_membership.csv` | Development (3,536 genes) and holdout (884 genes) split |
 | `data/data_files/pcawg_genes.csv` | The 591 PCAWG genes: 226 PCAWG consensus drivers and 365 matched background genes |
 | `data/data_files/cptac_ccrcc_methylation_files.tsv` | The 95 CPTAC-CCRCC primary-tumor methylation files, one per case, in GDC manifest format |
-| `scripts/epic_annotation.R` | Writes the EPIC probe annotation used for CPTAC methylation |
 | `data/manifests/input_manifest.csv` | Source files, releases and download locations |
+| `scripts/epic_annotation.R` | Writes the EPIC probe annotation used for CPTAC methylation |
 | `results/` | Fold metrics and summaries of the 10-fold and 5×10 repeated cross-validation |
 
 ## Setup
@@ -100,7 +100,10 @@ splits, and the ten GRAFT folds.
 pip install -r requirements-benchmark.txt
 ```
 
-Place the benchmark files listed in the input manifest in `data/raw_sources/benchmark/`. Trans-Driver is run with
+Place the benchmark files listed in the input manifest in `data/raw_sources/benchmark/`. Extract
+`CPDB_multiomics.h5` from `EMOGI_model_CPDB.tar.gz` into `data/raw_sources/benchmark/EMOGI_CPDB/` and
+`STRINGdb_multiomics.h5` from `EMOGI_model_STRINGdb.tar.gz` into `data/raw_sources/benchmark/EMOGI_STRINGdb/`.
+Trans-Driver is run with
 the model classes of its own `program/Trans-Driver.py`, which is read from that folder. Build the benchmark
 matrices after the main matrix:
 
@@ -144,6 +147,13 @@ comparisons within each evaluation and metric.
 | PCAWG (pooled out-of-fold) | 0.8916 | 0.8260 |
 | CPTAC-CCRCC (pooled out-of-fold) | 0.8693 | 0.8220 |
 | CPTAC-HNSCC (pooled out-of-fold) | 0.8709 | 0.8259 |
+| CPDB benchmark gene set, 10-fold cross-validation (mean) | 0.9440 | 0.8799 |
+| CPDB benchmark gene set, 5×10 repeated cross-validation (mean) | 0.9444 | 0.8814 |
+| STRING benchmark gene set, 10-fold cross-validation (mean) | 0.9480 | 0.8811 |
+| STRING benchmark gene set, 5×10 repeated cross-validation (mean) | 0.9479 | 0.8804 |
+| EMOGI CPDB official split | 0.9272 | 0.8480 |
+| EMOGI STRING official split | 0.9426 | 0.8824 |
+| GRAFT folds (mean of 10 folds) | 0.9339 | 0.9075 |
 
 The fold metrics and summaries of both cross-validation protocols are in `results/`
 (`cv10_fold_metrics.csv`, `cv10_summary.csv`, `cv5x10_fold_metrics.csv`, `cv5x10_summary.csv`).
