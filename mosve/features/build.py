@@ -11,7 +11,7 @@ from mosve.data import FEATURES, MATRIX, ROOT, SPLIT_FILE
 from mosve.external import cptac, pcawg
 from mosve.features import annotation, methylation, mutation, network, omics, sequence
 
-RAW = ROOT / "02_data" / "raw_sources"
+RAW = ROOT / "data" / "raw_sources"
 SOURCES = ROOT / "config" / "sources.json"
 CPTAC_FEATURES = (ROOT / "config" / "cptac_features.txt").read_text(encoding="utf-8").split()
 

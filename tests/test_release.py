@@ -6,7 +6,7 @@ import pandas as pd
 from mosve.data import FEATURES, ROOT, SPLIT_FILE
 from mosve.features import annotation, methylation, mutation, network, omics, sequence
 
-DATA = ROOT / "02_data" / "data_files"
+DATA = ROOT / "data" / "data_files"
 
 
 class ReleaseTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue((split.set_index("Gene")["Label"] == labels.reindex(split["Gene"])).all())
 
     def test_policy(self):
-        policy = json.loads((ROOT / "02_data" / "metadata" / "label_policy.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "data" / "metadata" / "label_policy.json").read_text(encoding="utf-8"))
         self.assertEqual(policy["counts"], {"genes": 4420, "positive": 1689, "negative": 2731})
 
     def test_external(self):

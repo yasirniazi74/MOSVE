@@ -8,7 +8,7 @@ import pandas as pd
 from mosve.data import ROOT
 
 COHORTS = ["CCRCC", "HNSCC"]
-CCRCC_FILES = ROOT / "02_data" / "data_files" / "cptac_ccrcc_methylation_files.tsv"
+CCRCC_FILES = ROOT / "data" / "data_files" / "cptac_ccrcc_methylation_files.tsv"
 HYPER, HYPO = 0.6, 0.3
 MUTATION = ["NonSilent_Ratio", "Truncating_Ratio", "Pathogenicity_Score", "Missense_Ratio", "Silent_Ratio",
             "Mutation_Impact_Score", "Deleterious_Impact_Ratio", "Mean_Tumor_VAF", "Max_Tumor_VAF", "SNP_Fraction",

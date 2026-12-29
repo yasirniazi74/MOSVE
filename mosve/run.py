@@ -12,7 +12,7 @@ from mosve.data import ROOT
 from mosve.external import cptac, pcawg
 from mosve.features.build import CPTAC_FEATURES, cptac_matrix
 
-OUT = ROOT / "03_results"
+OUT = ROOT / "results"
 warnings.filterwarnings("ignore", message="X does not have valid feature names")
 
 

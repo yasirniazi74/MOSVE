@@ -12,7 +12,7 @@ pathways,Human_GOBP_AllPathways_noPFOCR_no_GO_iea_February_03_2026_symbol.txt,Ba
 string_links,9606.protein.links.full.v12.0.txt.gz,STRING v12.0,https://string-db.org/cgi/download
 string_aliases,9606.protein.aliases.v12.0.txt.gz,STRING v12.0,https://string-db.org/cgi/download
 cptac/CCRCC,"CCRCC_RNAseq_gene_RSEM_coding_UQ_1500_log2_Tumor.txt, CCRCC_WES_CNV_gene_ratio_log2.txt, CCRCC_WES_CNV_gene_gistic_level.txt, CCRCC_methylation_gene_beta_value_Tumor.txt, CCRCC_somatic_mutation.maf, CCRCC_meta.txt",CPTAC pan-cancer LinkedOmics,https://www.linkedomics.org/data_download/CPTAC-pancan-CCRCC/
-cptac/CCRCC/GDC_methylation,95 files listed in 02_data/data_files/cptac_ccrcc_methylation_files.tsv,GDC SeSAMe methylation beta values,https://portal.gdc.cancer.gov/
+cptac/CCRCC/GDC_methylation,95 files listed in data/data_files/cptac_ccrcc_methylation_files.tsv,GDC SeSAMe methylation beta values,https://portal.gdc.cancer.gov/
 cptac/HNSCC,"HNSCC_RNAseq_gene_RSEM_coding_UQ_1500_log2_Tumor.txt, HNSCC_WES_CNV_gene_ratio_log2.txt, HNSCC_WES_CNV_gene_gistic_level.txt, HNSCC_methylation_gene_beta_value_Tumor.txt, HNSCC_somatic_mutation.maf, HNSCC_meta.txt",CPTAC pan-cancer LinkedOmics,https://www.linkedomics.org/data_download/CPTAC-pancan-HNSCC/
 cptac/HNSCC_probe_level,HS_CPTAC_HNSCC_Methylation_betaValue_Probe_level_Tumor.cct,CPTAC-HNSCC LinkedOmics,https://www.linkedomics.org/data_download/CPTAC-HNSCC/
 cptac/EPIC_ilm10b4_hg19_probe_gene_region_annotation.csv,written by scripts/epic_annotation.R from Other.rda,IlluminaHumanMethylationEPICanno.ilm10b4.hg19 0.6.0,https://bioconductor.org/packages/IlluminaHumanMethylationEPICanno.ilm10b4.hg19/

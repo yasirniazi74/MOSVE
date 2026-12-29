@@ -1,8 +1,12 @@
-02_data/final_model_inputs/*
-!02_data/final_model_inputs/.gitkeep
-02_data/raw_sources/*
-!02_data/raw_sources/.gitkeep
-03_results/
+data/final_model_inputs/*
+!data/final_model_inputs/.gitkeep
+data/raw_sources/*
+!data/raw_sources/.gitkeep
+results/*
+!results/cv10_fold_metrics.csv
+!results/cv10_summary.csv
+!results/cv5x10_fold_metrics.csv
+!results/cv5x10_summary.csv
 __pycache__/
 *.py[cod]
 .venv/

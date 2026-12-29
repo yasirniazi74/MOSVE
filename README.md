@@ -16,16 +16,17 @@ HistGradientBoosting, logistic regression and LightGBM are then combined by soft
 | `mosve/data.py` | Loads the feature matrix, the labels and the development/holdout split |
 | `mosve/features/` | Builds the 183 features from the public source files |
 | `mosve/external/` | PCAWG gene set and CPTAC cohort-derived features |
-| `mosve/run.py` | Runs the evaluations and writes the results to `03_results/` |
+| `mosve/run.py` | Runs the evaluations and writes the results to `results/` |
 | `config/features.txt` | The 183 features |
 | `config/pcawg_features.txt`, `config/cptac_features.txt` | The 136 PCAWG and 171 CPTAC features |
 | `config/sources.json` | File names of the source files |
-| `02_data/data_files/` | The 4,420 labelled genes: 1,689 drivers and 2,731 non-drivers |
-| `02_data/manifests/split_membership.csv` | Development (3,536 genes) and holdout (884 genes) split |
-| `02_data/data_files/pcawg_genes.csv` | The 591 PCAWG genes: 226 PCAWG consensus drivers and 365 matched background genes |
-| `02_data/data_files/cptac_ccrcc_methylation_files.tsv` | The 95 CPTAC-CCRCC primary-tumor methylation files, one per case, in GDC manifest format |
+| `data/data_files/` | The 4,420 labelled genes: 1,689 drivers and 2,731 non-drivers |
+| `data/manifests/split_membership.csv` | Development (3,536 genes) and holdout (884 genes) split |
+| `data/data_files/pcawg_genes.csv` | The 591 PCAWG genes: 226 PCAWG consensus drivers and 365 matched background genes |
+| `data/data_files/cptac_ccrcc_methylation_files.tsv` | The 95 CPTAC-CCRCC primary-tumor methylation files, one per case, in GDC manifest format |
 | `scripts/epic_annotation.R` | Writes the EPIC probe annotation used for CPTAC methylation |
-| `02_data/manifests/input_manifest.csv` | Source files, releases and download locations |
+| `data/manifests/input_manifest.csv` | Source files, releases and download locations |
+| `results/` | Fold metrics and summaries of the 10-fold and 5×10 repeated cross-validation |
 
 ## Setup
 
@@ -37,7 +38,7 @@ pip install -r requirements.txt
 
 ## Source files
 
-Download the files listed in `02_data/manifests/input_manifest.csv` and place them in `02_data/raw_sources/`.
+Download the files listed in `data/manifests/input_manifest.csv` and place them in `data/raw_sources/`.
 These files are not included in this repository. COSMIC requires registration and acceptance of its license terms.
 
 ## Usage
@@ -48,14 +49,14 @@ Build the feature matrix:
 python -m mosve.features.build
 ```
 
-This writes `02_data/final_model_inputs/mosve_feature_matrix.csv`.
+This writes `data/final_model_inputs/mosve_feature_matrix.csv`.
 
-For the external evaluations, place the CPTAC files listed in the input manifest in `02_data/raw_sources/cptac/`.
+For the external evaluations, place the CPTAC files listed in the input manifest in `data/raw_sources/cptac/`.
 The CCRCC methylation files can be downloaded with the GDC Data Transfer Tool using
-`02_data/data_files/cptac_ccrcc_methylation_files.tsv` as the manifest. The EPIC annotation is written with
+`data/data_files/cptac_ccrcc_methylation_files.tsv` as the manifest. The EPIC annotation is written with
 
 ```bash
-Rscript scripts/epic_annotation.R <IlluminaHumanMethylationEPICanno.ilm10b4.hg19>/data/Other.rda 02_data/raw_sources/cptac/EPIC_ilm10b4_hg19_probe_gene_region_annotation.csv
+Rscript scripts/epic_annotation.R <IlluminaHumanMethylationEPICanno.ilm10b4.hg19>/data/Other.rda data/raw_sources/cptac/EPIC_ilm10b4_hg19_probe_gene_region_annotation.csv
 ```
 
 Then build the PCAWG and CPTAC matrices. The CPTAC matrices are built from the main matrix, so build it first.
@@ -91,11 +92,14 @@ The model seed is 42, the fold seed of `pcawg` and `cptac` is 42, and the classi
 | Evaluation | ROC-AUC | AUPRC |
 |---|---|---|
 | 10-fold cross-validation (mean ± SD) | 0.8846 ± 0.0188 | 0.8465 ± 0.0254 |
-| 5×10 repeated cross-validation (mean) | 0.8837 | 0.8463 |
+| 5×10 repeated cross-validation (mean ± SD) | 0.8837 ± 0.0180 | 0.8463 ± 0.0231 |
 | Holdout | 0.8832 | 0.8446 |
 | PCAWG (pooled out-of-fold) | 0.8916 | 0.8260 |
 | CPTAC-CCRCC (pooled out-of-fold) | 0.8693 | 0.8220 |
 | CPTAC-HNSCC (pooled out-of-fold) | 0.8709 | 0.8259 |
+
+The fold metrics and summaries of both cross-validation protocols are in `results/`
+(`cv10_fold_metrics.csv`, `cv10_summary.csv`, `cv5x10_fold_metrics.csv`, `cv5x10_summary.csv`).
 
 Some source files, such as ClinVar, are updated over time. A matrix built from newer files can therefore give
 slightly different values.

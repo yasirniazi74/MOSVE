@@ -4,8 +4,8 @@
   "label_column": "Label",
   "positive_value": 1,
   "negative_value": 0,
-  "positive_gene_file": "02_data/data_files/positive_genes.csv",
-  "negative_gene_file": "02_data/data_files/negative_genes.csv",
+  "positive_gene_file": "data/data_files/positive_genes.csv",
+  "negative_gene_file": "data/data_files/negative_genes.csv",
   "counts": {
     "genes": 4420,
     "positive": 1689,
@@ -23,7 +23,7 @@
     "holdout_fraction": 0.2,
     "development_genes": 3536,
     "reserved_holdout_genes": 884,
-    "source_file": "02_data/manifests/split_membership.csv"
+    "source_file": "data/manifests/split_membership.csv"
   },
   "caution": "The 2,731 negatives are curated reference negatives under the stated label policy; they are not claims that the genes are biologically proven non-drivers."
 }

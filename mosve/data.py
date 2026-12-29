@@ -8,8 +8,8 @@ from sklearn.model_selection import train_test_split
 
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = (ROOT / "config" / "features.txt").read_text(encoding="utf-8").split()
-SPLIT_FILE = ROOT / "02_data" / "manifests" / "split_membership.csv"
-MATRIX = ROOT / "02_data" / "final_model_inputs" / "mosve_feature_matrix.csv"
+SPLIT_FILE = ROOT / "data" / "manifests" / "split_membership.csv"
+MATRIX = ROOT / "data" / "final_model_inputs" / "mosve_feature_matrix.csv"
 SPLIT_SEED = 42
 HOLDOUT_FRACTION = 0.2
 
