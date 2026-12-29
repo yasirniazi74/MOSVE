@@ -48,7 +48,7 @@ def build(genes: list[str], src: dict[str, Path], features: list[str] = FEATURES
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--set", choices=["main", "pcawg", "cptac"], default="main")
+    parser.add_argument("--set", choices=["main", "pcawg", "cptac", "benchmark"], default="main")
     parser.add_argument("--raw", type=Path, default=RAW)
     args = parser.parse_args()
     src = sources(args.raw)
@@ -59,6 +59,13 @@ def main() -> None:
     elif args.set == "pcawg":
         genes = pd.read_csv(pcawg.GENES)["Gene"].astype(str).tolist()
         build(genes, src, pcawg.FEATURES).to_csv(pcawg.MATRIX, index=False)
+    elif args.set == "benchmark":
+        from mosve.benchmark import data as bench
+        for network in ("cpdb", "string"):
+            genes = bench.labelled_genes(network)["Gene"].tolist()
+            build(genes, src).to_csv(bench.gene_matrix(network), index=False)
+            nodes = bench.container(network)["genes"].tolist()
+            build(nodes, src).to_csv(bench.node_matrix(network), index=False)
     else:
         base = pd.read_csv(MATRIX)
         for cohort in cptac.COHORTS:

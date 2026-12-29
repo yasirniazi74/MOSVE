@@ -17,6 +17,7 @@ HistGradientBoosting, logistic regression and LightGBM are then combined by soft
 | `mosve/features/` | Builds the 183 features from the public source files |
 | `mosve/external/` | PCAWG gene set and CPTAC cohort-derived features |
 | `mosve/run.py` | Runs the evaluations and writes the results to `results/` |
+| `mosve/benchmark/` | Comparison with published methods on the community benchmark gene sets |
 | `config/features.txt` | The 183 features |
 | `config/pcawg_features.txt`, `config/cptac_features.txt` | The 136 PCAWG and 171 CPTAC features |
 | `config/sources.json` | File names of the source files |
@@ -86,6 +87,52 @@ python -m mosve.run all
 | `cptac` | Stratified 10-fold cross-validation on the 4,420 genes with mutation, CNV, expression and methylation features recomputed from CPTAC-CCRCC (95 tumors) or CPTAC-HNSCC (102 tumors) |
 
 The model seed is 42, the fold seed of `pcawg` and `cptac` is 42, and the classification threshold is 0.5.
+
+## Comparison with published methods
+
+20/20+, DORGE, Trans-Driver and EMOGI-MLP (the EMOGI architecture with message passing disabled) are retrained
+on the same 183-feature matrix and the same labels as MOSVE. In every training split all five models receive the
+150 features that MOSVE selects there. The evaluations are the development genes, the CPDB (2,983 genes) and
+STRING (3,198 genes) benchmark gene sets of EMOGI, the reserved holdout, the official EMOGI CPDB and STRING test
+splits, and the ten GRAFT folds.
+
+```bash
+pip install -r requirements-benchmark.txt
+```
+
+Place the benchmark files listed in the input manifest in `data/raw_sources/benchmark/`. Trans-Driver is run with
+the model classes of its own `program/Trans-Driver.py`, which is read from that folder. Build the benchmark
+matrices after the main matrix:
+
+```bash
+python -m mosve.features.build --set benchmark
+```
+
+Run each evaluation, then the summary:
+
+```bash
+python -m mosve.benchmark.run predict panel
+python -m mosve.benchmark.run predict cpdb
+python -m mosve.benchmark.run predict string
+python -m mosve.benchmark.run predict holdout
+python -m mosve.benchmark.run predict cpdb_split
+python -m mosve.benchmark.run predict string_split
+python -m mosve.benchmark.run predict graft_folds
+python -m mosve.benchmark.run gcn cpdb
+python -m mosve.benchmark.run gcn string
+python -m mosve.benchmark.run summary
+```
+
+`panel`, `cpdb` and `string` use 5×10 repeated cross-validation (fold seeds 42, 2027, 2028, 2029 and 2030); the
+first repeat is the 1×10 run. `--methods` runs a subset of the methods and `--n-jobs` sets the number of parallel
+folds for MOSVE, 20/20+ and DORGE. `gcn` trains EMOGI with the CPDB or STRING network of its benchmark
+(EMOGI-GCN). Trans-Driver and EMOGI were run on a GPU. The sparse matrix products of EMOGI-GCN are not
+deterministic on a GPU, so repeated EMOGI-GCN runs give slightly different values.
+
+The summary writes `results/benchmark/published_methods_metrics.csv` and `published_methods_tests.csv`. Fold-based
+evaluations are compared with the paired Wilcoxon signed-rank test and the corrected resampled t-test, single
+partitions with the DeLong test (ROC-AUC) and a paired bootstrap (AUPRC), with Holm adjustment over the four
+comparisons within each evaluation and metric.
 
 ## Results reported in the paper
 
