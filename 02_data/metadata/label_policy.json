@@ -17,12 +17,6 @@
     "OnGene",
     "NCG"
   ],
-  "cohort_construction": {
-    "negative_conflicts_relabelled_positive": 194,
-    "CancerMine_dependent_positives_excluded": 596,
-    "positives_without_approved_direct_evidence_excluded": 143,
-    "negatives_with_approved_driver_evidence_excluded": 259
-  },
   "split": {
     "method": "stratified gene-level reserved holdout",
     "seed": 42,

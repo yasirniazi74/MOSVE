@@ -1,204 +1,107 @@
 # MOSVE
 
-This repository is a source-and-metadata release for the MOSVE paper. It is
-structured around the analysis order:
+Code for **MOSVE: A Sequence Aware Multi-Omics Soft-Voting Ensemble for Pan-Cancer Driver Gene Prediction**.
 
-1. **Feature extraction** for the TCGA development data.
-2. **Strict-label cohort construction and MOSVE model evaluation.**
-3. **Resource-filtered candidate-gene prioritization.**
-4. **External validation** using PCAWG and CPTAC inputs.
+MOSVE describes each gene with 183 features from DNA sequence, somatic mutation, copy-number variation, gene
+expression, DNA methylation, ClinVar, pathway membership and the STRING protein–protein interaction network.
+Within each training fold, the 150 features with the highest mutual information are selected. Extra Trees,
+HistGradientBoosting, logistic regression and LightGBM are then combined by soft voting.
 
-The repository intentionally contains **no raw cohort files, downloaded
-database files, or full extracted-feature matrices**. Those files are large,
-may have separate access/licensing terms, and must be obtained independently.
-The only bundled gene-level labels are the paper's 4,420-gene release, with
-label provenance and the fixed development/holdout assignment.
+## Repository
 
-## Contents
-
-- `01_code/feature_extraction.py`: sequence/omics, STRING graph, and engineered
-  feature stages.
-- `01_code/model_and_candidates.py`: strict-label model training.
-- `01_code/novel_candidate_score.py`: resource-filtered novel candidate scores.
-- `01_code/gene_prediction_overlap.py`: shared predictions across TCGA, CCRCC,
-  HNSCC, and PCAWG.
-- `05_external_validation/pcawg_validation.py`: PCAWG feature-building and
-  validation tasks.
-- `05_external_validation/cptac_data.py`: CPTAC input download and feature
-  preparation.
-- `05_external_validation/cptac_validation.py`: CPTAC validation tasks.
-- `02_data/data_files/positive_genes.csv` and `negative_genes.csv`: the 4,420
-  released genes, split by class, with evidence-source indicators.
-- `02_data/data_files/verified_gene_labels.csv` and
-  `verified_gene_labels.txt`: all 4,420 final labels in CSV and tab-separated
-  text form. `verified_positive_genes.txt` lists all positive symbols; the
-  `verified_positive_genes_<SOURCE>.txt` files list positive genes supported
-  by each approved source. Source lists can overlap.
-- `02_data/data_files/all_gene_labels_combined.csv`: original 5,455-row
-  gene-level source ledger. It is provenance, not the final curated label set.
-- `02_data/data_files/predicted_driver_genes_score_ge_0.725.csv`: existing
-  out-of-fold driver predictions at the documented 0.725 cutoff.
-- `02_data/data_files/candidate_genes_precision90.csv` and
-  `final_strict_novel_candidates.csv`: the prior precision-90 candidate set
-  and the five candidates remaining after external novelty checks.
-- `02_data/data_files/resource_overlap_genes.csv`: per-gene hits in the
-  recorded driver-resource overlap checks. Each row preserves its source flag.
-- `02_data/data_files/gene_file_manifest.csv`: counts, scope, and provenance
-  for the released gene files.
-- `02_data/manifests/split_membership.csv`: fixed gene-level train/holdout
-  allocation (no feature values).
-- `02_data/manifests/input_manifest.csv`: required external inputs, expected
-  paths, and source portals.
-- `02_data/metadata/label_policy.json`: label rules, counts, and split
-  parameters.
-
-Generated outputs and downloaded data are ignored by Git. Do not add feature
-matrices, cohort-level raw files, or other derived feature tables to a public
-commit.
-
-The workflow scripts group related operations behind named commands. PCAWG
-and CPTAC raw data are not bundled; dataset-specific sources and expected
-locations are listed in `02_data/manifests/input_manifest.csv`. Raw-input and
-generated-output folders are created when needed.
-
-## Label release
-
-The two class files contain 4,420 unique symbols, split by filename:
-
-- `positive_genes.csv`: 1,689 positive genes
-- `negative_genes.csv`: 2,731 reference-negative genes
-
-The predictions and candidate files are exported from the existing research
-results, rather than recalculated by the consolidated scripts. Their source
-run used a 5,418-gene cohort and the predicted-driver file uses a 0.725
-threshold; these historical scores are not a new evaluation of the released
-4,420-gene cohort. See `gene_file_manifest.csv` for source files and row counts.
-The original source ledger has 5,455 rows and includes source-level labels that
-did not necessarily survive the final release policy. Use
-`verified_gene_labels.csv` as the authoritative 4,420-gene label release.
-
-Positive genes require direct support from at least one of CGC, OncoKB,
-OnGene, or NCG. The strict cohort construction relabels 194 documented
-negative conflicts with direct evidence, excludes 596 CancerMine-dependent
-positives and 143 unsupported positives, and removes 259 negatives found in
-the approved driver resources. The row-level audit and raw evidence tables
-were not copied into this repository.
-
-The split manifest preserves the experiment's seed-42 assignment:
-
-- development: 3,536 genes
-- reserved holdout: 884 genes
-
-These labels and assignments are supplied as a compact reference artifact;
-they do not replace the source ledger and databases required to reconstruct
-the cohort from scratch.
+| Path | Content |
+|---|---|
+| `mosve/model.py` | Feature selection, the four classifiers and the soft-voting ensemble |
+| `mosve/evaluation.py` | Metrics, 10-fold cross-validation, 5×10 repeated cross-validation and holdout evaluation |
+| `mosve/data.py` | Loads the feature matrix, the labels and the development/holdout split |
+| `mosve/features/` | Builds the 183 features from the public source files |
+| `mosve/external/` | PCAWG gene set and CPTAC cohort-derived features |
+| `mosve/run.py` | Runs the evaluations and writes the results to `03_results/` |
+| `config/features.txt` | The 183 features |
+| `config/pcawg_features.txt`, `config/cptac_features.txt` | The 136 PCAWG and 171 CPTAC features |
+| `config/sources.json` | File names of the source files |
+| `02_data/data_files/` | The 4,420 labelled genes: 1,689 drivers and 2,731 non-drivers |
+| `02_data/manifests/split_membership.csv` | Development (3,536 genes) and holdout (884 genes) split |
+| `02_data/data_files/pcawg_genes.csv` | The 591 PCAWG genes: 226 PCAWG consensus drivers and 365 matched background genes |
+| `02_data/data_files/cptac_ccrcc_methylation_files.tsv` | The 95 CPTAC-CCRCC primary-tumor methylation files, one per case, in GDC manifest format |
+| `scripts/epic_annotation.R` | Writes the EPIC probe annotation used for CPTAC methylation |
+| `02_data/manifests/input_manifest.csv` | Source files, releases and download locations |
 
 ## Setup
 
-Use Python 3.10 or later. From this repository root, create an isolated
-environment and install:
+Python 3.10.11
 
-```powershell
-py -3 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
 ```
 
-Feature extraction calls NCBI E-utilities. Set a valid contact email before
-running the sequence-fetching stage:
+## Source files
 
-```powershell
-$env:NCBI_EMAIL = "you@example.org"
+Download the files listed in `02_data/manifests/input_manifest.csv` and place them in `02_data/raw_sources/`.
+These files are not included in this repository. COSMIC requires registration and acceptance of its license terms.
+
+## Usage
+
+Build the feature matrix:
+
+```bash
+python -m mosve.features.build
 ```
 
-## Required inputs and execution
+This writes `02_data/final_model_inputs/mosve_feature_matrix.csv`.
 
-1. Review `02_data/manifests/input_manifest.csv`. Download the named files
-   directly from their provider and place them under the specified repository
-   paths. Some sources (including COSMIC/OncoKB and some CPTAC data) may require
-   registration or acceptance of provider terms. The download manifest records
-   provider portals, not redistribution permission.
-2. Obtain the upstream `enhanced_sequence_dataset_multisource.csv` input from
-   the project/source archive. It is not bundled; no public download location
-   for this project-specific feature input was established. The original
-   gene-level label source ledger is included in `02_data/data_files/`.
-3. Run the feature extraction stages in order with the working directory set
-   to `02_data/final_model_inputs`:
+For the external evaluations, place the CPTAC files listed in the input manifest in `02_data/raw_sources/cptac/`.
+The CCRCC methylation files can be downloaded with the GDC Data Transfer Tool using
+`02_data/data_files/cptac_ccrcc_methylation_files.tsv` as the manifest. The EPIC annotation is written with
 
-   ```powershell
-   Set-Location .\02_data\final_model_inputs
-   python ..\..\01_code\feature_extraction.py all
-   Set-Location ..\..
-   ```
+```bash
+Rscript scripts/epic_annotation.R <IlluminaHumanMethylationEPICanno.ilm10b4.hg19>/data/Other.rda 02_data/raw_sources/cptac/EPIC_ilm10b4_hg19_probe_gene_region_annotation.csv
+```
 
-   The first stage expects the upstream base matrix and raw assets listed in
-   the manifest. It writes intermediate feature matrices locally; they are
-   ignored by Git.
-4. Run strict label construction and the primary model:
+Then build the PCAWG and CPTAC matrices. The CPTAC matrices are built from the main matrix, so build it first.
 
-   ```powershell
-   python .\01_code\model_and_candidates.py train
-   ```
+```bash
+python -m mosve.features.build --set pcawg
+python -m mosve.features.build --set cptac
+```
 
-   It creates `04_strict_verified_4420_experiment/` locally. The script checks
-   the expected 4,420/1,689/2,731 cohort counts and compares every gene and
-   label against the combined positive and negative gene files in
-   `02_data/data_files/`. It stops if the reconstructed cohort differs, then
-   writes feature-bearing experiment artifacts locally; keep those generated
-   files out of Git.
-5. Run resource-filtered candidate discovery:
+Run the evaluations:
 
-   ```powershell
-   python .\01_code\novel_candidate_score.py
-   ```
+```bash
+python -m mosve.run cv
+python -m mosve.run repeated
+python -m mosve.run holdout
+python -m mosve.run pcawg
+python -m mosve.run cptac
+python -m mosve.run all
+```
 
-   This stage requires the strict experiment outputs plus CIViC, IntOGen/OncoPlex,
-   and PCAWG reference files listed in the input manifest. Its outputs contain
-   scores and feature values and are intentionally not part of the release.
-6. Compare cohort predictions after preparing four CSV/TSV files with `Gene`
-   and `Score` columns. Predictions at or above 0.50 are counted as drivers:
+| Task | Protocol |
+|---|---|
+| `cv` | Stratified 10-fold cross-validation on the 3,536 development genes, fold seed 42 |
+| `repeated` | 5×10 repeated cross-validation, fold seeds 42, 2027, 2028, 2029 and 2030 |
+| `holdout` | Model trained on the development genes and evaluated on the 884 holdout genes |
+| `pcawg` | Stratified 10-fold cross-validation within the 591 PCAWG genes, which are absent from the 4,420-gene panel |
+| `cptac` | Stratified 10-fold cross-validation on the 4,420 genes with mutation, CNV, expression and methylation features recomputed from CPTAC-CCRCC (95 tumors) or CPTAC-HNSCC (102 tumors) |
 
-   ```powershell
-   python .\01_code\gene_prediction_overlap.py `
-     --tcga .\predictions\tcga.csv `
-     --ccrcc .\predictions\ccrcc.csv `
-     --hnscc .\predictions\hnscc.csv `
-     --pcawg .\predictions\pcawg.csv `
-     --output-dir .\prediction_overlap
-   ```
+The model seed is 42, the fold seed of `pcawg` and `cptac` is 42, and the classification threshold is 0.5.
 
-   The output contains per-gene membership and pairwise overlap summaries.
-7. For PCAWG analyses, list tasks with
-   `python .\05_external_validation\pcawg_validation.py --help`. For CPTAC
-   input download and feature preparation, use
-   `python .\05_external_validation\cptac_data.py --help`. For CPTAC
-   validation, use `python .\05_external_validation\cptac_validation.py --help`.
-   Download PCAWG metadata and inventory with
-   `.\05_external_validation\code\pcawg_data.ps1 -Action Inventory`, then
-   download its large core inputs with
-   `.\05_external_validation\code\pcawg_data.ps1 -Action CoreData`. Download
-   CPTAC files with `cptac_data.py download`. Required files are listed in
-   `02_data/manifests/input_manifest.csv`. External feature tables and
-   validation results are not bundled.
+## Results reported in the paper
 
-## Scope and rerun notes
+| Evaluation | ROC-AUC | AUPRC |
+|---|---|---|
+| 10-fold cross-validation (mean ± SD) | 0.8846 ± 0.0188 | 0.8465 ± 0.0254 |
+| 5×10 repeated cross-validation (mean) | 0.8837 | 0.8463 |
+| Holdout | 0.8832 | 0.8446 |
+| PCAWG (pooled out-of-fold) | 0.8916 | 0.8260 |
+| CPTAC-CCRCC (pooled out-of-fold) | 0.8693 | 0.8220 |
+| CPTAC-HNSCC (pooled out-of-fold) | 0.8709 | 0.8259 |
 
-- The existing feature extraction scripts are retained from the research
-  pipeline and use fixed input filenames. Follow the manifest and working
-  directory instructions; do not assume that running a script downloads every
-  required file automatically.
-- The paper's exact end-to-end run cannot be rerun from this repository
-  alone until the project-specific base matrix/label ledger and licensed or
-  controlled-access inputs are supplied.
-- PCAWG/CPTAC validation code is included as source, but its calculations are
-  not asserted as verified by this repository-only build. Re-run the relevant
-  scripts after staging their external inputs and inspect their generated
-  manifests.
-- No raw data or feature matrices were copied into this release. If you later
-  publish this repository, review every provider's terms and the final Git
-  diff before pushing.
-- Choose a license for the authors' code and confirm data-provider terms
-  before making the repository public. This folder has not been pushed to
-  GitHub. After installing Git, initialize locally with `git init -b main`,
-  inspect `git status` and the ignore rules, then commit/push only after review.
+Some source files, such as ClinVar, are updated over time. A matrix built from newer files can therefore give
+slightly different values.
+
+## Tests
+
+```bash
+python -m unittest discover tests
+```

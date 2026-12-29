@@ -1,0 +1,14 @@
+{
+  "cosmic_cds": "Cosmic_Genes_v104_GRCh38.fasta",
+  "cosmic_transcripts": "Cosmic_Transcripts_v104_GRCh38.tsv.gz",
+  "hgnc": "hgnc_complete_set.txt",
+  "mc3": "mc3.v0.2.8.PUBLIC.maf.gz",
+  "cnv": "TCGA.PANCAN.sampleMap_Gistic2_CopyNumber_Gistic2_all_data_by_genes.gz",
+  "expression": "EB++AdjustPANCAN_IlluminaHiSeq_RNASeqV2.geneExp.xena.gz",
+  "methylation": "jhu-usc.edu_PANCAN_HumanMethylation450.betaValue_whitelisted.tsv.synapse_download_5096262.xena.gz",
+  "methylation_manifest": "humanmethylation450_15017482_v1-2.csv",
+  "clinvar": "variant_summary.txt",
+  "pathways": "Human_GOBP_AllPathways_noPFOCR_no_GO_iea_February_03_2026_symbol.txt",
+  "string_links": "9606.protein.links.full.v12.0.txt.gz",
+  "string_aliases": "9606.protein.aliases.v12.0.txt.gz"
+}
